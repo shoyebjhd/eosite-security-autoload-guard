@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       EOSITE Guard - Security & Autoload Monitor
+ * Plugin Name:       Autoload Sentinel - Options & Hardening Guard
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Lightweight WordPress Site Health & WP-CLI monitor for WordPress 6.6+ wp_options autoload bloat (yes/on/auto/auto-on), HTTP security headers, XML-RPC hardening, REST & author enumeration blocking.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.0
  * Tested up to:      6.7
  * Requires PHP:      7.4
@@ -11,7 +11,7 @@
  * Author URI:        https://eosite.com/about/
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       eosite-security-autoload-guard
+ * Text Domain:       autoload-sentinel
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -55,7 +55,7 @@ function eosite_guard_plugin_action_links( $links ) {
 		sprintf(
 			'<a href="%s">%s</a>',
 			esc_url( $url ),
-			esc_html__( 'Inspect & Configure', 'eosite-security-autoload-guard' )
+			esc_html__( 'Inspect & Configure', 'autoload-sentinel' )
 		)
 	);
 	return $links;
@@ -145,8 +145,8 @@ function eosite_guard_init_hardening() {
 		$author_raw = sanitize_text_field( wp_unslash( $_GET['author'] ) );
 		if ( is_numeric( $author_raw ) ) {
 			wp_die(
-				esc_html__( 'Author enumeration requests are disabled for security.', 'eosite-security-autoload-guard' ),
-				esc_html__( 'Forbidden', 'eosite-security-autoload-guard' ),
+				esc_html__( 'Author enumeration requests are disabled for security.', 'autoload-sentinel' ),
+				esc_html__( 'Forbidden', 'autoload-sentinel' ),
 				array( 'response' => 403 )
 			);
 		}
@@ -198,11 +198,11 @@ add_action( 'send_headers', 'eosite_guard_send_security_headers', 20 );
  */
 function eosite_guard_register_site_health_tests( $tests ) {
 	$tests['direct']['eosite_guard_autoload'] = array(
-		'label' => __( 'EOSITE Autoloaded Options Budget', 'eosite-security-autoload-guard' ),
+		'label' => __( 'EOSITE Autoloaded Options Budget', 'autoload-sentinel' ),
 		'test'  => 'eosite_guard_site_health_autoload_test',
 	);
 	$tests['direct']['eosite_guard_security'] = array(
-		'label' => __( 'EOSITE Security & Enumeration Guard', 'eosite-security-autoload-guard' ),
+		'label' => __( 'EOSITE Security & Enumeration Guard', 'autoload-sentinel' ),
 		'test'  => 'eosite_guard_site_health_security_test',
 	);
 	return $tests;
@@ -224,26 +224,26 @@ function eosite_guard_site_health_autoload_test() {
 		'label'       => $is_ok
 			? sprintf(
 				/* translators: 1: current autoload KB, 2: threshold KB */
-				__( 'Autoloaded options are lean (%1$s KB / %2$d KB budget)', 'eosite-security-autoload-guard' ),
+				__( 'Autoloaded options are lean (%1$s KB / %2$d KB budget)', 'autoload-sentinel' ),
 				number_format_i18n( $stats['total_kb'], 1 ),
 				$warn_kb
 			)
 			: sprintf(
 				/* translators: 1: current autoload KB, 2: threshold KB */
-				__( 'Autoloaded wp_options bloat detected (%1$s KB exceeds %2$d KB)', 'eosite-security-autoload-guard' ),
+				__( 'Autoloaded wp_options bloat detected (%1$s KB exceeds %2$d KB)', 'autoload-sentinel' ),
 				number_format_i18n( $stats['total_kb'], 1 ),
 				$warn_kb
 			),
 		'status'      => $is_ok ? 'good' : 'recommended',
 		'badge'       => array(
-			'label' => __( 'Performance', 'eosite-security-autoload-guard' ),
+			'label' => __( 'Performance', 'autoload-sentinel' ),
 			'color' => $is_ok ? 'green' : 'orange',
 		),
 		'description' => sprintf(
 			'<p>%s</p>',
 			sprintf(
 				/* translators: 1: row count, 2: KB size */
-				esc_html__( 'Currently %1$d rows across yes/on/auto/auto-on autoload states load %2$s KB on every WordPress bootstrap.', 'eosite-security-autoload-guard' ),
+				esc_html__( 'Currently %1$d rows across yes/on/auto/auto-on autoload states load %2$s KB on every WordPress bootstrap.', 'autoload-sentinel' ),
 				$stats['row_count'],
 				number_format_i18n( $stats['total_kb'], 1 )
 			)
@@ -251,7 +251,7 @@ function eosite_guard_site_health_autoload_test() {
 		'actions'     => sprintf(
 			'<p><a href="%s">%s</a></p>',
 			esc_url( admin_url( 'tools.php?page=eosite-guard' ) ),
-			esc_html__( 'Inspect heaviest autoload keys in Tools -> EOSITE Guard', 'eosite-security-autoload-guard' )
+			esc_html__( 'Inspect heaviest autoload keys in Tools -> Autoload Sentinel', 'autoload-sentinel' )
 		),
 		'test'        => 'eosite_guard_autoload',
 	);
@@ -268,30 +268,30 @@ function eosite_guard_site_health_security_test() {
 
 	return array(
 		'label'       => $all_good
-			? __( 'XML-RPC, enumeration blocking, and security headers active', 'eosite-security-autoload-guard' )
-			: __( 'Some EOSITE Guard protections are disabled', 'eosite-security-autoload-guard' ),
+			? __( 'XML-RPC, enumeration blocking, and security headers active', 'autoload-sentinel' )
+			: __( 'Some Autoload Sentinel protections are disabled', 'autoload-sentinel' ),
 		'status'      => $all_good ? 'good' : 'recommended',
 		'badge'       => array(
-			'label' => __( 'Security', 'eosite-security-autoload-guard' ),
+			'label' => __( 'Security', 'autoload-sentinel' ),
 			'color' => $all_good ? 'blue' : 'orange',
 		),
-		'description' => '<p>' . esc_html__( 'Monitors lightweight WordPress hardening defaults without heavy PHP firewalls or background bloat.', 'eosite-security-autoload-guard' ) . '</p>',
+		'description' => '<p>' . esc_html__( 'Monitors lightweight WordPress hardening defaults without heavy PHP firewalls or background bloat.', 'autoload-sentinel' ) . '</p>',
 		'actions'     => sprintf(
 			'<p><a href="%s">%s</a></p>',
 			esc_url( admin_url( 'tools.php?page=eosite-guard' ) ),
-			esc_html__( 'Review Guard settings', 'eosite-security-autoload-guard' )
+			esc_html__( 'Review Guard settings', 'autoload-sentinel' )
 		),
 		'test'        => 'eosite_guard_security',
 	);
 }
 
 /**
- * Register clean read-only & settings screen under Tools -> EOSITE Guard.
+ * Register clean read-only & settings screen under Tools -> Autoload Sentinel.
  */
 function eosite_guard_admin_menu() {
 	add_management_page(
-		__( 'EOSITE Guard - Security & Autoload', 'eosite-security-autoload-guard' ),
-		__( 'EOSITE Guard', 'eosite-security-autoload-guard' ),
+		__( 'Autoload Sentinel - Security & Options', 'autoload-sentinel' ),
+		__( 'Autoload Sentinel', 'autoload-sentinel' ),
 		'manage_options',
 		'eosite-guard',
 		'eosite_guard_render_admin_page'
@@ -300,7 +300,7 @@ function eosite_guard_admin_menu() {
 add_action( 'admin_menu', 'eosite_guard_admin_menu' );
 
 /**
- * Render Tools -> EOSITE Guard administration screen.
+ * Render Tools -> Autoload Sentinel administration screen.
  */
 function eosite_guard_render_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -317,26 +317,26 @@ function eosite_guard_render_admin_page() {
 			'autoload_warn_kb'  => isset( $_POST['autoload_warn_kb'] ) ? max( 300, min( 5000, absint( wp_unslash( $_POST['autoload_warn_kb'] ) ) ) ) : 800,
 		);
 		update_option( EOSITE_GUARD_OPTION, $next, false );
-		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'EOSITE Guard settings updated.', 'eosite-security-autoload-guard' ) . '</p></div>';
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Autoload Sentinel settings updated.', 'autoload-sentinel' ) . '</p></div>';
 	}
 
 	$cfg   = eosite_guard_get_settings();
 	$stats = eosite_guard_measure_autoload( 15 );
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'EOSITE Guard - Security & Autoload Monitor', 'eosite-security-autoload-guard' ); ?></h1>
-		<p><?php esc_html_e( 'Inspect WordPress 6.6+ autoloaded wp_options weight cleanly without heavy dashboard bloat.', 'eosite-security-autoload-guard' ); ?></p>
+		<h1><?php esc_html_e( 'Autoload Sentinel - Security & Options Monitor', 'autoload-sentinel' ); ?></h1>
+		<p><?php esc_html_e( 'Inspect WordPress 6.6+ autoloaded wp_options weight cleanly without heavy dashboard bloat.', 'autoload-sentinel' ); ?></p>
 
-		<h2><?php esc_html_e( 'Current Autoload Summary', 'eosite-security-autoload-guard' ); ?></h2>
+		<h2><?php esc_html_e( 'Current Autoload Summary', 'autoload-sentinel' ); ?></h2>
 		<p>
-			<strong><?php esc_html_e( 'Total Autoloaded Size:', 'eosite-security-autoload-guard' ); ?></strong>
+			<strong><?php esc_html_e( 'Total Autoloaded Size:', 'autoload-sentinel' ); ?></strong>
 			<?php echo esc_html( number_format_i18n( $stats['total_kb'], 1 ) . ' KB' ); ?>
-			(<?php echo esc_html( sprintf( /* translators: %d: option row count */ __( '%d rows', 'eosite-security-autoload-guard' ), $stats['row_count'] ) ); ?>)
+			(<?php echo esc_html( sprintf( /* translators: %d: option row count */ __( '%d rows', 'autoload-sentinel' ), $stats['row_count'] ) ); ?>)
 			&mdash;
 			<?php if ( $stats['total_kb'] <= (int) $cfg['autoload_warn_kb'] ) : ?>
-				<span style="color:#007017;font-weight:600;"><?php esc_html_e( 'Healthy', 'eosite-security-autoload-guard' ); ?></span>
+				<span style="color:#007017;font-weight:600;"><?php esc_html_e( 'Healthy', 'autoload-sentinel' ); ?></span>
 			<?php else : ?>
-				<span style="color:#b32d2e;font-weight:600;"><?php esc_html_e( 'Over Budget', 'eosite-security-autoload-guard' ); ?></span>
+				<span style="color:#b32d2e;font-weight:600;"><?php esc_html_e( 'Over Budget', 'autoload-sentinel' ); ?></span>
 			<?php endif; ?>
 		</p>
 
@@ -344,9 +344,9 @@ function eosite_guard_render_admin_page() {
 			<table class="widefat striped" style="max-width:820px;margin-bottom:24px;">
 				<thead>
 					<tr>
-						<th><?php esc_html_e( 'Option Name', 'eosite-security-autoload-guard' ); ?></th>
-						<th><?php esc_html_e( 'Autoload Value', 'eosite-security-autoload-guard' ); ?></th>
-						<th><?php esc_html_e( 'Size (KB)', 'eosite-security-autoload-guard' ); ?></th>
+						<th><?php esc_html_e( 'Option Name', 'autoload-sentinel' ); ?></th>
+						<th><?php esc_html_e( 'Autoload Value', 'autoload-sentinel' ); ?></th>
+						<th><?php esc_html_e( 'Size (KB)', 'autoload-sentinel' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -365,29 +365,29 @@ function eosite_guard_render_admin_page() {
 			<?php wp_nonce_field( 'eosite_guard_save_action', 'eosite_guard_nonce' ); ?>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Hardening Toggles', 'eosite-security-autoload-guard' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'Hardening Toggles', 'autoload-sentinel' ); ?></th>
 					<td>
-						<label><input type="checkbox" name="disable_xmlrpc" value="1" <?php checked( 1, (int) $cfg['disable_xmlrpc'] ); ?>> <?php esc_html_e( 'Disable XML-RPC & X-Pingback', 'eosite-security-autoload-guard' ); ?></label><br>
-						<label><input type="checkbox" name="block_author_enum" value="1" <?php checked( 1, (int) $cfg['block_author_enum'] ); ?>> <?php esc_html_e( 'Block ?author=N User Enumeration', 'eosite-security-autoload-guard' ); ?></label><br>
-						<label><input type="checkbox" name="block_rest_users" value="1" <?php checked( 1, (int) $cfg['block_rest_users'] ); ?>> <?php esc_html_e( 'Hide /wp/v2/users REST Endpoint from Guests', 'eosite-security-autoload-guard' ); ?></label><br>
-						<label><input type="checkbox" name="send_sec_headers" value="1" <?php checked( 1, (int) $cfg['send_sec_headers'] ); ?>> <?php esc_html_e( 'Send X-Content-Type-Options, XFO & Referrer headers', 'eosite-security-autoload-guard' ); ?></label><br>
-						<label><input type="checkbox" name="hide_wp_generator" value="1" <?php checked( 1, (int) $cfg['hide_wp_generator'] ); ?>> <?php esc_html_e( 'Remove WordPress version generator tag', 'eosite-security-autoload-guard' ); ?></label>
+						<label><input type="checkbox" name="disable_xmlrpc" value="1" <?php checked( 1, (int) $cfg['disable_xmlrpc'] ); ?>> <?php esc_html_e( 'Disable XML-RPC & X-Pingback', 'autoload-sentinel' ); ?></label><br>
+						<label><input type="checkbox" name="block_author_enum" value="1" <?php checked( 1, (int) $cfg['block_author_enum'] ); ?>> <?php esc_html_e( 'Block ?author=N User Enumeration', 'autoload-sentinel' ); ?></label><br>
+						<label><input type="checkbox" name="block_rest_users" value="1" <?php checked( 1, (int) $cfg['block_rest_users'] ); ?>> <?php esc_html_e( 'Hide /wp/v2/users REST Endpoint from Guests', 'autoload-sentinel' ); ?></label><br>
+						<label><input type="checkbox" name="send_sec_headers" value="1" <?php checked( 1, (int) $cfg['send_sec_headers'] ); ?>> <?php esc_html_e( 'Send X-Content-Type-Options, XFO & Referrer headers', 'autoload-sentinel' ); ?></label><br>
+						<label><input type="checkbox" name="hide_wp_generator" value="1" <?php checked( 1, (int) $cfg['hide_wp_generator'] ); ?>> <?php esc_html_e( 'Remove WordPress version generator tag', 'autoload-sentinel' ); ?></label>
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><label for="autoload_warn_kb"><?php esc_html_e( 'Autoload Budget Warning (KB)', 'eosite-security-autoload-guard' ); ?></label></th>
+					<th scope="row"><label for="autoload_warn_kb"><?php esc_html_e( 'Autoload Budget Warning (KB)', 'autoload-sentinel' ); ?></label></th>
 					<td><input type="number" id="autoload_warn_kb" name="autoload_warn_kb" min="300" max="5000" value="<?php echo esc_attr( (string) $cfg['autoload_warn_kb'] ); ?>" class="small-text"> KB</td>
 				</tr>
 			</table>
-			<?php submit_button( __( 'Save Settings', 'eosite-security-autoload-guard' ), 'primary', 'eosite_guard_save' ); ?>
+			<?php submit_button( __( 'Save Settings', 'autoload-sentinel' ), 'primary', 'eosite_guard_save' ); ?>
 		</form>
 
 		<hr style="max-width:820px;margin:24px 0;">
 		<p>
-			<?php esc_html_e( 'Pair with our free external diagnostics:', 'eosite-security-autoload-guard' ); ?>
-			<a href="https://eosite.com/tools/autoload-bloat-analyzer/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Autoload Bloat Analyzer', 'eosite-security-autoload-guard' ); ?></a> &middot;
-			<a href="https://eosite.com/tools/security-headers/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'CSP & Security Headers Generator', 'eosite-security-autoload-guard' ); ?></a> &middot;
-			<a href="https://eosite.com/tools/speed-audit/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( '40-Point Speed & SSL Check', 'eosite-security-autoload-guard' ); ?></a>
+			<?php esc_html_e( 'Pair with our free external diagnostics:', 'autoload-sentinel' ); ?>
+			<a href="https://eosite.com/tools/autoload-bloat-analyzer/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Autoload Bloat Analyzer', 'autoload-sentinel' ); ?></a> &middot;
+			<a href="https://eosite.com/tools/security-headers/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'CSP & Security Headers Generator', 'autoload-sentinel' ); ?></a> &middot;
+			<a href="https://eosite.com/tools/speed-audit/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( '40-Point Speed & SSL Check', 'autoload-sentinel' ); ?></a>
 		</p>
 	</div>
 	<?php
@@ -405,3 +405,4 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		}
 	);
 }
+

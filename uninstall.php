@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall cleanup for EOSITE Guard - Security & Autoload Monitor.
+ * Uninstall cleanup for Autoload Sentinel - Security & Options Monitor.
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
@@ -8,3 +8,4 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 delete_option( 'eosite_guard_settings' );
+

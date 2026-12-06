@@ -1,10 +1,10 @@
-=== EOSITE Guard - Security & Autoload Monitor ===
-Contributors: shoyebjhd
+=== Autoload Sentinel - Options & Hardening Guard ===
+Contributors: abdullahalshoyeb
 Tags: security, performance, database, site-health, autoload
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Zero-bloat WordPress Site Health & WP-CLI monitor tracking wp_options autoload b
 
 == Description ==
 
-**EOSITE Guard** adds clean, dependency-free database autoload telemetry and essential baseline security hardening to WordPress without heavy frontend overhead or dashboard bloat.
+**Autoload Sentinel - Options & Hardening Guard** adds clean, dependency-free database autoload telemetry and essential baseline security hardening to WordPress without heavy frontend overhead or dashboard bloat.
 
 = Key Features =
 
@@ -41,8 +41,12 @@ No. All HTTP security header filters use non-overwriting emission (`replace = fa
 
 == Changelog ==
 
+= 1.1.1 =
+* WordPress.org branding & Plugin Check compliance update.
+
 = 1.1.0 =
 * Added unauthenticated `/wp/v2/users` REST endpoint protection toggle, `uninstall.php` cleanup, plugin Settings quick link, named hook callbacks, and WordPress.org Plugin Check hardening.
 
 = 1.0.0 =
 * Initial release with WordPress Site Health integration, read-only top autoload table, hardening toggles, and WP-CLI inspection command.
+
