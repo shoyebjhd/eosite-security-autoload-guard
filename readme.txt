@@ -1,43 +1,46 @@
-=== Autoload Sentinel - Options & Hardening Guard ===
+=== Autoload Sentinel ===
 Contributors: abdullahalshoyeb
-Tags: security, database, autoload, site health, wp cli
-Requires at least: 6.0
-Tested up to: 6.7
+Tags: database, autoload, site health, optimization, security
+Requires at least: 6.2
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Zero-bloat Site Health & WP-CLI monitor tracking wp_options autoload bloat (WordPress 6.6+ compatible), XML-RPC, REST & HTTP headers.
+Visual WordPress database autoload profiler, vendor attribution chart, payload inspector, transient cleaner, WP-Cron monitor & security hardener.
 
 == Description ==
 
-**Autoload Sentinel** surfaces bloated autoloaded database rows and applies essential WordPress hardening without heavy dashboards, telemetry pings, or frontend bloat.
+**Autoload Sentinel** gives engineers and store owners instant visual clarity into `wp_options` autoload bloat, expired transients, cron tasks, and essential hardening controls — zero upsell banners, zero frontend weight.
 
 = Key Features =
 
-* **WordPress 6.6+ Autoload Budget Monitor:** Audits `wp_options` across legacy `'yes'` and modern `'on'`, `'auto'`, and `'auto-on'` states inside **Tools -> Site Health** and **Tools -> Autoload Sentinel**.
-* **Heaviest Options Inspector:** Surfaces the top 15 heaviest autoloaded option keys read-only so developers can clean orphaned plugin bloat safely.
-* **Essential Security Hardening:** Disable XML-RPC & `X-Pingback`, block public `?author=N` enumeration, hide `/wp/v2/users` REST endpoint from guests, remove WP generator tags, and emit HTTP security headers.
-* **WP-CLI Diagnostics:** Run `wp eosite-guard` over SSH.
+* **Visual Health Score Ring & Vendor Breakdown Chart:** Identifies which plugins (WooCommerce, Elementor, SEO tools, or expired transients) consume autoload memory on every page load across WordPress 6.6–7.1 (`yes`, `on`, `auto`, `auto-on`).
+* **Interactive Payload Inspector:** Inspect any option's serialized or JSON payload inside a syntax-clean preview modal before taking action.
+* **Safe 1-Click Autoload Toggle & Undo Rollback:** Switch bloated non-critical options to `off` safely while core WordPress options (`active_plugins`, `rewrite_rules`, `cron`, `siteurl`, `home`) stay locked behind a safeguard whitelist.
+* **Expired Transient Cleaner & WP-Cron Monitor:** Reclaim bloated transient rows safely in one click and spot overdue scheduled hooks immediately.
+* **Essential Security Hardening:** Disable XML-RPC, block `?author=N` & guest `/wp/v2/users` enumeration, hide generator leaks, and emit modern HTTP security headers.
 
 == Installation ==
 
-1. Install and activate `autoload-sentinel.zip`.
-2. Visit **Tools -> Autoload Sentinel** or **Tools -> Site Health**.
+1. Upload `autoload-sentinel.zip` via **Plugins -> Add New -> Upload Plugin** and activate.
+2. Open **Tools -> Autoload Sentinel** to inspect autoloaded memory and hardening status.
 
 == Frequently Asked Questions ==
 
-= Does Autoload Sentinel automatically delete wp_options rows? =
-No. It operates strictly read-only on `wp_options` so site owners and engineers never accidentally remove critical site settings.
+= Can toggling autoload break core WordPress settings? =
+Critical core options (`active_plugins`, `cron`, `rewrite_rules`, `siteurl`, `home`, roles) are locked on a safeguard whitelist and cannot be switched off. Every change is logged with a 1-click Undo button.
 
-= Does it work with WordPress 6.6+ and PHP 8.3? =
-Yes, SQL queries target `'yes'`, `'on'`, `'auto'`, and `'auto-on'` using prepared `$wpdb` statements.
+= Does Autoload Sentinel work with WordPress 6.6 through 7.1? =
+Yes, all SQL queries inspect both legacy (`yes`) and modern (`on`, `auto`, `auto-on`) autoload values using prepared `$wpdb` queries.
 
 == Changelog ==
 
-= 1.1.1 =
-* Renamed to standalone brand `Autoload Sentinel`, synchronized `Contributors: abdullahalshoyeb` and clean `autoload-sentinel` text domain.
+= 2.0.0 =
+* Visual Studio dashboard with SVG health ring and vendor storage breakdown bar.
+* Added live Payload Inspector modal, safe Autoload Off toggle with Undo log, Expired Transient cleaner, WP-Cron viewer, and WordPress 7.1 compatibility.
+* Fixed text-domain alignment and header compliance for WordPress.org Plugin Check.
 
-= 1.1.0 =
-* Added unauthenticated `/wp/v2/users` REST endpoint protection toggle, `uninstall.php` cleanup, plugin Settings quick link, and WordPress.org Plugin Check hardening.
+= 1.1.1 =
+* Initial public Site Health & WP-CLI release.
