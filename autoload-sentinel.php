@@ -3,7 +3,7 @@
  * Plugin Name:       Autoload Sentinel
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Visual database health studio and security hardening suite: audit WordPress 6.6-7.1 wp_options autoload bloat by plugin vendor, inspect serialized payloads safely, toggle autoload safely with core whitelists, purge expired transients, monitor WP-Cron schedules, and lock down XML-RPC, REST user enumeration & security headers.
- * Version:           2.0.0
+ * Version:           2.1.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Abdullah Al Shoyeb
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ASENT_VERSION', '2.0.0' );
+define( 'ASENT_VERSION', '2.1.0' );
 define( 'ASENT_URL', plugin_dir_url( __FILE__ ) );
 define( 'ASENT_OPTION', 'eosite_guard_settings' );
 define( 'ASENT_ROLLBACK_OPT', 'asent_autoload_undo_log' );
@@ -631,6 +631,24 @@ function asent_render_admin_page() {
 		$notice_msg = sprintf( __( 'Safely purged %d expired transients from wp_options.', 'autoload-sentinel' ), $deleted );
 	}
 
+	if ( isset( $_POST['asent_purge_revisions'] ) && check_admin_referer( 'asent_revisions_nonce' ) ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rev_ids = $wpdb->get_col(
+			"SELECT ID FROM {$wpdb->posts} WHERE post_type IN ('revision','auto-draft') LIMIT 300"
+		);
+		$purged = 0;
+		if ( is_array( $rev_ids ) ) {
+			foreach ( $rev_ids as $rid ) {
+				if ( wp_delete_post( (int) $rid, true ) ) {
+					$purged++;
+				}
+			}
+		}
+		/* translators: %d: Number of old post revisions and auto-drafts purged */
+		$notice_msg = sprintf( __( 'Purged %d post revisions & auto-drafts cleanly.', 'autoload-sentinel' ), $purged );
+	}
+
 	if ( isset( $_POST['asent_save_submit'] ) && check_admin_referer( 'asent_save_settings_nonce' ) ) {
 		$next = array(
 			'disable_xmlrpc'    => isset( $_POST['disable_xmlrpc'] ) ? 1 : 0,
@@ -693,6 +711,12 @@ function asent_render_admin_page() {
 					<?php wp_nonce_field( 'asent_transients_nonce' ); ?>
 					<button type="submit" name="asent_purge_transients" class="as-btn as-btn-primary">
 						<?php esc_html_e( 'Purge Expired Transients', 'autoload-sentinel' ); ?>
+					</button>
+				</form>
+				<form method="post" action="">
+					<?php wp_nonce_field( 'asent_revisions_nonce' ); ?>
+					<button type="submit" name="asent_purge_revisions" class="as-btn as-btn-ghost">
+						<?php esc_html_e( 'Purge Revisions', 'autoload-sentinel' ); ?>
 					</button>
 				</form>
 				<button type="button" class="as-btn as-btn-ghost" id="asent-copy-report" data-report="<?php echo esc_attr( (string) $export ); ?>">
