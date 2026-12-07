@@ -4,7 +4,7 @@ Tags: autoload, wp_options, database cleanup, transient cleaner, site health
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,9 @@ Yes. Queries measure both legacy (`yes`) and modern WordPress (`on`, `auto`, `au
 3. WP-Cron schedule queue & Runtime Hardening settings.
 
 == Changelog ==
+
+= 2.3.0 =
+* Added 1-click Purge Expired WooCommerce Sessions cleanup action alongside Transients & Revisions tools.
 
 = 2.2.0 =
 * Added WP-Admin mobile & tablet responsiveness (`<= 782px`), full-width mobile option filter, and grid overflow protection.
