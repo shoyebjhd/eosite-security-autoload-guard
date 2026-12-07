@@ -8,4 +8,5 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 delete_option( 'eosite_guard_settings' );
+delete_option( 'asent_autoload_undo_log' );
 

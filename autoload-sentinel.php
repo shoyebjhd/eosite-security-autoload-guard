@@ -3,7 +3,7 @@
  * Plugin Name:       Autoload Sentinel
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Visual database health studio and security hardening suite: audit WordPress 6.6-7.1 wp_options autoload bloat by plugin vendor, inspect serialized payloads safely, toggle autoload safely with core whitelists, purge expired transients, monitor WP-Cron schedules, and lock down XML-RPC, REST user enumeration & security headers.
- * Version:           2.3.0
+ * Version:           2.3.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Abdullah Al Shoyeb
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ASENT_VERSION', '2.3.0' );
+define( 'ASENT_VERSION', '2.3.1' );
 define( 'ASENT_URL', plugin_dir_url( __FILE__ ) );
 define( 'ASENT_OPTION', 'eosite_guard_settings' );
 define( 'ASENT_ROLLBACK_OPT', 'asent_autoload_undo_log' );
@@ -763,6 +763,7 @@ function asent_render_admin_page() {
 				<div class="as-kpi-lbl"><?php esc_html_e( 'Autoload Footprint', 'autoload-sentinel' ); ?></div>
 				<div class="as-kpi-val"><?php echo esc_html( number_format_i18n( $stats['total_kb'], 1 ) ); ?> <small>KB</small></div>
 				<div class="as-bar-track"><div class="as-bar-fill" style="width:<?php echo esc_attr( (string) $pct_budget ); ?>%;"></div></div>
+				/* translators: %d: Configured wp_options autoload warning limit in kilobytes. */
 				<div class="as-kpi-sub"><?php echo esc_html( sprintf( __( 'Target threshold: <= %d KB', 'autoload-sentinel' ), (int) $stats['warn_kb'] ) ); ?></div>
 			</div>
 
