@@ -50,8 +50,8 @@ class Eosite_Apf_Cleaner {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $sess_tbl ) );
 		if ( $exists === $sess_tbl ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$wc_sessions = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$sess_tbl} WHERE session_expiry < %d", time() ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wc_sessions = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE session_expiry < %d', $sess_tbl, time() ) );
 		}
 
 		return array(
@@ -139,8 +139,8 @@ class Eosite_Apf_Cleaner {
 		if ( $exists !== $sess_tbl ) {
 			return -1;
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$sess_tbl} WHERE session_expiry < %d LIMIT 2000", time() ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE session_expiry < %d LIMIT 2000', $sess_tbl, time() ) );
 	}
 
 	/**
@@ -225,6 +225,7 @@ class Eosite_Apf_Cleaner {
 			);
 		}
 
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Admin-triggered on-demand execution of an existing scheduled WP-Cron hook.
 		do_action_ref_array( $hook, $args );
 		return array(
 			'ok'      => true,

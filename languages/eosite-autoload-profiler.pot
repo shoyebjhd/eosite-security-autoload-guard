@@ -437,19 +437,19 @@ msgstr ""
 msgid "Could not locate matching cron event instance."
 msgstr ""
 
-#: includes/class-eosite-apf-cleaner.php:234
+#: includes/class-eosite-apf-cleaner.php:235
 msgid "Executed cron hook \"%s\" on demand."
 msgstr ""
 
-#: includes/class-eosite-apf-cleaner.php:346
+#: includes/class-eosite-apf-cleaner.php:347
 msgid "Invalid table identifier."
 msgstr ""
 
-#: includes/class-eosite-apf-cleaner.php:352
+#: includes/class-eosite-apf-cleaner.php:353
 msgid "Table not found in site prefix whitelist."
 msgstr ""
 
-#: includes/class-eosite-apf-cleaner.php:363
+#: includes/class-eosite-apf-cleaner.php:364
 msgid "Optimized table \"%s\" cleanly."
 msgstr ""
 
