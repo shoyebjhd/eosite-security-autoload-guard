@@ -236,4 +236,131 @@ class Eosite_Apf_Cleaner {
 			),
 		);
 	}
+
+	/**
+	 * Inspect database tables (SHOW TABLE STATUS) with InnoDB/MyISAM size, overhead, and orphan detection.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function inspect_db_tables() {
+		global $wpdb;
+		$like = $wpdb->esc_like( $wpdb->prefix ) . '%';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $like ), ARRAY_A );
+
+		$active_str = strtolower( implode( ' ', (array) get_option( 'active_plugins', array() ) ) );
+		$core_set   = array(
+			'commentmeta', 'comments', 'links', 'options', 'postmeta', 'posts',
+			'term_relationships', 'term_taxonomy', 'termmeta', 'terms', 'usermeta', 'users',
+		);
+		$plugin_sigs = array(
+			'yoast_'           => array( 'Yoast SEO', 'wordpress-seo' ),
+			'rank_math_'       => array( 'Rank Math', 'seo-by-rank-math' ),
+			'seopress_'        => array( 'SEOPress', 'wp-seopress' ),
+			'aioseo_'          => array( 'AIOSEO', 'all-in-one-seo-pack' ),
+			'wf'               => array( 'Wordfence', 'wordfence' ),
+			'redirection_'     => array( 'Redirection', 'redirection' ),
+			'e_events'         => array( 'Elementor', 'elementor' ),
+			'e_submissions'    => array( 'Elementor Pro', 'elementor-pro' ),
+			'wc_'              => array( 'WooCommerce', 'woocommerce' ),
+			'woocommerce_'     => array( 'WooCommerce', 'woocommerce' ),
+			'actionscheduler_' => array( 'Action Scheduler', 'woocommerce' ),
+			'litespeed_'       => array( 'LiteSpeed Cache', 'litespeed-cache' ),
+			'wpforms_'         => array( 'WPForms', 'wpforms' ),
+			'gf_'              => array( 'Gravity Forms', 'gravityforms' ),
+		);
+
+		$tables       = array();
+		$total_kb     = 0.0;
+		$overhead_kb  = 0.0;
+		$orphan_count = 0;
+
+		foreach ( (array) $rows as $r ) {
+			if ( ! is_array( $r ) || empty( $r['Name'] ) ) {
+				continue;
+			}
+			$name    = (string) $r['Name'];
+			$short   = 0 === strpos( $name, $wpdb->prefix ) ? substr( $name, strlen( $wpdb->prefix ) ) : $name;
+			$data_b  = (int) ( $r['Data_length'] ?? 0 );
+			$idx_b   = (int) ( $r['Index_length'] ?? 0 );
+			$free_b  = (int) ( $r['Data_free'] ?? 0 );
+			$row_kb  = round( ( $data_b + $idx_b ) / 1024, 1 );
+			$ovh_kb  = round( $free_b / 1024, 1 );
+			$total_kb    += $row_kb;
+			$overhead_kb += $ovh_kb;
+
+			$owner   = in_array( $short, $core_set, true ) ? 'WordPress Core' : 'Plugin / Custom';
+			$orphan  = false;
+			if ( 'WordPress Core' !== $owner ) {
+				foreach ( $plugin_sigs as $pfx => $meta ) {
+					if ( 0 === strpos( strtolower( $short ), $pfx ) ) {
+						$owner = $meta[0];
+						if ( false === strpos( $active_str, $meta[1] ) ) {
+							$orphan = true;
+							++$orphan_count;
+						}
+						break;
+					}
+				}
+			}
+
+			$tables[] = array(
+				'name'           => $name,
+				'engine'         => sanitize_text_field( (string) ( $r['Engine'] ?? 'InnoDB' ) ),
+				'rows'           => absint( $r['Rows'] ?? 0 ),
+				'data_kb'        => round( $data_b / 1024, 1 ),
+				'index_kb'       => round( $idx_b / 1024, 1 ),
+				'overhead_kb'    => $ovh_kb,
+				'total_kb'       => $row_kb,
+				'owner'          => $owner,
+				'orphan_suspect' => $orphan,
+			);
+		}
+
+		usort(
+			$tables,
+			static function ( $a, $b ) {
+				return $b['total_kb'] <=> $a['total_kb'];
+			}
+		);
+
+		return array(
+			'table_count'  => count( $tables ),
+			'total_kb'     => round( $total_kb, 1 ),
+			'overhead_kb'  => round( $overhead_kb, 1 ),
+			'orphan_count' => $orphan_count,
+			'tables'       => array_slice( $tables, 0, 80 ),
+		);
+	}
+
+	/**
+	 * Safely run OPTIMIZE TABLE against a strictly whitelisted site table.
+	 *
+	 * @param string $table_name Target table name.
+	 * @return array<string, mixed>
+	 */
+	public static function optimize_table( $table_name ) {
+		global $wpdb;
+		$table_name = trim( (string) $table_name );
+		if ( '' === $table_name || ! preg_match( '/^[a-zA-Z0-9_]+$/', $table_name ) ) {
+			return array( 'ok' => false, 'code' => 400, 'message' => __( 'Invalid table identifier.', 'eosite-autoload-profiler' ) );
+		}
+		$like = $wpdb->esc_like( $wpdb->prefix ) . '%';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$allowed = (array) $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $like ) );
+		if ( ! in_array( $table_name, $allowed, true ) ) {
+			return array( 'ok' => false, 'code' => 404, 'message' => __( 'Table not found in site prefix whitelist.', 'eosite-autoload-profiler' ) );
+		}
+		$safe = esc_sql( $table_name );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Strictly matched against live SHOW TABLES whitelist.
+		$wpdb->query( "OPTIMIZE TABLE `{$safe}`" );
+
+		return array(
+			'ok'      => true,
+			'code'    => 200,
+			'table'   => $table_name,
+			/* translators: %s: optimized database table name */
+			'message' => sprintf( __( 'Optimized table "%s" cleanly.', 'eosite-autoload-profiler' ), $table_name ),
+		);
+	}
 }

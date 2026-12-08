@@ -327,6 +327,7 @@ class Eosite_Apf_Admin {
 			<div class="eosite-apf-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Autoload Profiler Sections', 'eosite-autoload-profiler' ); ?>">
 				<button type="button" role="tab" aria-selected="true" class="eosite-apf-tab is-active" data-tab="inspector"><?php esc_html_e( 'Options & Vendor Profiler', 'eosite-autoload-profiler' ); ?></button>
 				<button type="button" role="tab" aria-selected="false" class="eosite-apf-tab" data-tab="cleaner"><?php esc_html_e( 'Database Cleaner', 'eosite-autoload-profiler' ); ?></button>
+				<button type="button" role="tab" aria-selected="false" class="eosite-apf-tab" data-tab="tables"><?php esc_html_e( 'DB Tables & Overhead', 'eosite-autoload-profiler' ); ?></button>
 				<button type="button" role="tab" aria-selected="false" class="eosite-apf-tab" data-tab="cron"><?php esc_html_e( 'WP-Cron Controller', 'eosite-autoload-profiler' ); ?> (<?php echo esc_html( (string) count( $crons ) ); ?>)</button>
 				<button type="button" role="tab" aria-selected="false" class="eosite-apf-tab" data-tab="history"><?php esc_html_e( 'History, Trend & Alerts', 'eosite-autoload-profiler' ); ?></button>
 			</div>
@@ -396,6 +397,45 @@ class Eosite_Apf_Admin {
 						<div class="eosite-apf-kpi-val"><?php echo esc_html( number_format_i18n( $counts['wc_sessions'] ) ); ?></div>
 						<p class="eosite-apf-muted"><?php esc_html_e( 'Purges expired session rows when WooCommerce is installed.', 'eosite-autoload-profiler' ); ?></p>
 						<button type="button" class="eosite-apf-btn eosite-apf-btn-primary eosite-apf-purge-btn" data-kind="wc_sessions"><?php esc_html_e( 'Purge WC Sessions', 'eosite-autoload-profiler' ); ?></button>
+					</div>
+				</div>
+			</div>
+
+			<div class="eosite-apf-tab-pane" role="tabpanel" data-pane="tables">
+				<?php $db_tables = Eosite_Apf_Cleaner::inspect_db_tables(); ?>
+				<div class="eosite-apf-panel">
+					<div class="eosite-apf-panel-head">
+						<h2><?php esc_html_e( 'Database Table Footprint, Overhead & Orphan Detector', 'eosite-autoload-profiler' ); ?></h2>
+						<span class="eosite-apf-muted"><?php echo esc_html( sprintf( '%d tables · %.1f KB total · %.1f KB overhead · %d suspected orphan(s)', $db_tables['table_count'], $db_tables['total_kb'], $db_tables['overhead_kb'], $db_tables['orphan_count'] ) ); ?></span>
+					</div>
+					<div class="eosite-apf-table-wrap">
+						<table class="eosite-apf-table">
+							<thead>
+								<tr>
+									<th><?php esc_html_e( 'Table Name', 'eosite-autoload-profiler' ); ?></th>
+									<th><?php esc_html_e( 'Engine / Owner', 'eosite-autoload-profiler' ); ?></th>
+									<th><?php esc_html_e( 'Rows', 'eosite-autoload-profiler' ); ?></th>
+									<th><?php esc_html_e( 'Total / Overhead', 'eosite-autoload-profiler' ); ?></th>
+									<th><?php esc_html_e( 'Action', 'eosite-autoload-profiler' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( $db_tables['tables'] as $tbl ) : ?>
+									<tr>
+										<td>
+											<code><?php echo esc_html( (string) $tbl['name'] ); ?></code>
+											<?php if ( ! empty( $tbl['orphan_suspect'] ) ) : ?>
+												<span class="eosite-apf-pill is-crit"><?php esc_html_e( 'Orphan Suspect', 'eosite-autoload-profiler' ); ?></span>
+											<?php endif; ?>
+										</td>
+										<td><span class="eosite-apf-pill"><?php echo esc_html( $tbl['engine'] . ' · ' . $tbl['owner'] ); ?></span></td>
+										<td><?php echo esc_html( number_format_i18n( (int) $tbl['rows'] ) ); ?></td>
+										<td><strong><?php echo esc_html( number_format_i18n( (float) $tbl['total_kb'], 1 ) ); ?> KB</strong> / <?php echo esc_html( number_format_i18n( (float) $tbl['overhead_kb'], 1 ) ); ?> KB</td>
+										<td><button type="button" class="eosite-apf-btn-sm eosite-apf-opt-table-btn" data-table="<?php echo esc_attr( (string) $tbl['name'] ); ?>"><?php esc_html_e( 'Optimize Table', 'eosite-autoload-profiler' ); ?></button></td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
 					</div>
 				</div>
 			</div>

@@ -4,7 +4,7 @@ Tags: autoload, wp_options, database optimization, transient cleaner, wp-cron
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.6.0
+Stable tag: 3.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,10 @@ Only administrators with the `manage_options` capability see the widget and can 
 
 == Changelog ==
 
+= 3.0.0 =
+* Added **Database Table Size, Overhead & Orphan Plugin Table Auditor** (`SHOW TABLE STATUS` inspector via `GET /eosite-apf/v1/tables`, Studio **DB Tables & Overhead** tab, and WP-CLI `wp eosite-apf tables`).
+* Added safe 1-click **`OPTIMIZE TABLE`** action (`POST /eosite-apf/v1/optimize-table`) validated strictly against the live site prefix table whitelist.
+
 = 2.6.0 =
 * Added **Snapshot Delta Indicator** (`compute_snapshot_delta()`) comparing current `wp_options` autoload KB against the previous 14-day snapshot.
 * Added **Full Audit JSON Downloader** (`GET /eosite-apf/v1/export-audit`), portable **Settings Blueprint Export/Import** (`GET/POST /eosite-apf/v1/blueprint`), and WP-CLI `wp eosite-apf alert-check` & `wp eosite-apf export-audit`.
@@ -108,6 +112,9 @@ Only administrators with the `manage_options` capability see the widget and can 
 * Added vendor attribution bar chart, payload inspector modal, and undo rollback log.
 
 == Upgrade Notice ==
+
+= 3.0.0 =
+Major v3.0 release adding Database Table size & InnoDB overhead auditing, orphaned plugin table detection, and whitelisted 1-click OPTIMIZE TABLE.
 
 = 2.6.0 =
 Adds snapshot delta tracking, full autoload/cron audit JSON export, settings blueprint import/export, and WP-CLI budget alert-check commands.

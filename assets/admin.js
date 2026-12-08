@@ -232,6 +232,19 @@
 			if (impRes && impRes.ok) {
 				setTimeout(function () { window.location.reload(); }, 550);
 			}
+			return;
+		}
+
+		var optTblBtn = ev.target.closest('.eosite-apf-opt-table-btn');
+		if (optTblBtn) {
+			optTblBtn.disabled = true;
+			var tblRes = await postRest('optimize-table', { table: optTblBtn.getAttribute('data-table') });
+			showToast((tblRes && tblRes.message) || 'Optimized.');
+			if (tblRes && tblRes.ok) {
+				setTimeout(function () { window.location.reload(); }, 550);
+			} else {
+				optTblBtn.disabled = false;
+			}
 		}
 	});
 })();

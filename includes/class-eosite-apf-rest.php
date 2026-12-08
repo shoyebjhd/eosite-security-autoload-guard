@@ -61,6 +61,26 @@ class Eosite_Apf_Rest {
 
 		register_rest_route(
 			'eosite-apf/v1',
+			'/tables',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'permission_callback' => array( __CLASS__, 'can_manage' ),
+				'callback'            => array( __CLASS__, 'handle_list_tables' ),
+			)
+		);
+
+		register_rest_route(
+			'eosite-apf/v1',
+			'/optimize-table',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'permission_callback' => array( __CLASS__, 'can_manage' ),
+				'callback'            => array( __CLASS__, 'handle_optimize_table' ),
+			)
+		);
+
+		register_rest_route(
+			'eosite-apf/v1',
 			'/blueprint',
 			array(
 				array(
@@ -257,6 +277,27 @@ class Eosite_Apf_Rest {
 			? json_decode( $b['payload'], true )
 			: $b;
 		$res     = Eosite_Apf_Profiler::import_blueprint( is_array( $payload ) ? $payload : array() );
+		return new WP_REST_Response( $res, (int) $res['code'] );
+	}
+
+	/**
+	 * GET /tables — inspect DB table sizes, overhead & orphan plugin suspects.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function handle_list_tables() {
+		return rest_ensure_response( Eosite_Apf_Cleaner::inspect_db_tables() );
+	}
+
+	/**
+	 * POST /optimize-table — run OPTIMIZE TABLE on a strictly whitelisted table.
+	 *
+	 * @param WP_REST_Request $req Request object.
+	 * @return WP_REST_Response
+	 */
+	public static function handle_optimize_table( WP_REST_Request $req ) {
+		$b   = (array) $req->get_json_params();
+		$res = Eosite_Apf_Cleaner::optimize_table( (string) ( $b['table'] ?? '' ) );
 		return new WP_REST_Response( $res, (int) $res['code'] );
 	}
 }

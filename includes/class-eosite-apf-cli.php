@@ -22,6 +22,7 @@ class Eosite_Apf_Cli {
 		WP_CLI::add_command( 'eosite-apf purge-transients', array( __CLASS__, 'cmd_purge_transients' ) );
 		WP_CLI::add_command( 'eosite-apf alert-check', array( __CLASS__, 'cmd_alert_check' ) );
 		WP_CLI::add_command( 'eosite-apf export-audit', array( __CLASS__, 'cmd_export_audit' ) );
+		WP_CLI::add_command( 'eosite-apf tables', array( __CLASS__, 'cmd_tables' ) );
 	}
 
 	/**
@@ -89,5 +90,14 @@ class Eosite_Apf_Cli {
 				JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
 			)
 		);
+	}
+
+	/**
+	 * Display database table sizes, overhead, and suspected orphaned plugin tables.
+	 */
+	public static function cmd_tables() {
+		$info = Eosite_Apf_Cleaner::inspect_db_tables();
+		WP_CLI::line( sprintf( 'Tables: %d | Total: %.1f KB | Overhead: %.1f KB | Suspected Orphans: %d', $info['table_count'], $info['total_kb'], $info['overhead_kb'], $info['orphan_count'] ) );
+		WP_CLI\Utils\format_items( 'table', $info['tables'], array( 'name', 'engine', 'rows', 'total_kb', 'overhead_kb', 'owner' ) );
 	}
 }

@@ -3,7 +3,7 @@
  * Plugin Name:       EOSITE Autoload Profiler & DB Optimizer
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Visual wp_options autoload bloat profiler with plugin vendor attribution, safe payload inspector, WordPress 6.6+ autoload toggle & undo history, 14-day trend sparkline, orphan postmeta/transient/revision cleaner, Site Health test, and WP-Cron controller.
- * Version:           2.6.0
+ * Version:           3.0.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Abdullah Al Shoyeb
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EOSITE_APF_VERSION', '2.6.0' );
+define( 'EOSITE_APF_VERSION', '3.0.0' );
 define( 'EOSITE_APF_PATH', plugin_dir_path( __FILE__ ) );
 define( 'EOSITE_APF_URL', plugin_dir_url( __FILE__ ) );
 define( 'EOSITE_APF_BASENAME', plugin_basename( __FILE__ ) );
