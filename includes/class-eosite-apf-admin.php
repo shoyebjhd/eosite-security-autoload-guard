@@ -231,6 +231,9 @@ class Eosite_Apf_Admin {
 					<button type="button" class="eosite-apf-btn eosite-apf-btn-ghost" id="eosite-apf-copy-report" data-report="<?php echo esc_attr( (string) $export ); ?>">
 						<?php esc_html_e( 'Copy JSON Snapshot', 'eosite-autoload-profiler' ); ?>
 					</button>
+					<button type="button" class="eosite-apf-btn eosite-apf-btn-ghost" id="eosite-apf-export-audit">
+						<?php esc_html_e( 'Download Audit JSON', 'eosite-autoload-profiler' ); ?>
+					</button>
 				</div>
 			</div>
 
@@ -273,10 +276,11 @@ class Eosite_Apf_Admin {
 
 				<div class="eosite-apf-card">
 					<div class="eosite-apf-kpi-lbl"><?php esc_html_e( 'Autoload Footprint', 'eosite-autoload-profiler' ); ?></div>
+					<?php $apf_delta = Eosite_Apf_Profiler::compute_snapshot_delta( (float) $stats['total_kb'] ); ?>
 					<div class="eosite-apf-kpi-val"><?php echo esc_html( number_format_i18n( $stats['total_kb'], 1 ) ); ?> <span>KB</span></div>
 					<div class="eosite-apf-bar-track"><div class="eosite-apf-bar-fill" style="width:<?php echo esc_attr( (string) $pct_budget ); ?>%;"></div></div>
-					<?php /* translators: %d: Configured wp_options autoload warning limit in kilobytes. */ ?>
-					<div class="eosite-apf-kpi-sub"><?php echo esc_html( sprintf( __( 'Target threshold: <= %d KB', 'eosite-autoload-profiler' ), (int) $stats['warn_kb'] ) ); ?></div>
+					<?php /* translators: 1: Configured limit KB, 2: Delta vs previous snapshot KB */ ?>
+					<div class="eosite-apf-kpi-sub"><?php echo esc_html( sprintf( __( 'Target <= %1$d KB · Delta: %2$+.1f KB', 'eosite-autoload-profiler' ), (int) $stats['warn_kb'], (float) $apf_delta['delta_kb'] ) ); ?></div>
 				</div>
 
 				<div class="eosite-apf-card">
@@ -461,6 +465,15 @@ class Eosite_Apf_Admin {
 							<label><?php esc_html_e( 'Alert Recipient Email (blank = site admin)', 'eosite-autoload-profiler' ); ?><input type="email" name="alert_email" value="<?php echo esc_attr( (string) $cfg['alert_email'] ); ?>"></label>
 							<p><button type="submit" name="eosite_apf_save_budget" class="eosite-apf-btn eosite-apf-btn-primary"><?php esc_html_e( 'Save Budget & Alerts', 'eosite-autoload-profiler' ); ?></button></p>
 						</form>
+
+						<div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
+							<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+								<strong><?php esc_html_e( 'Settings Blueprint (JSON)', 'eosite-autoload-profiler' ); ?></strong>
+								<button type="button" class="eosite-apf-btn-sm" id="eosite-apf-export-bp"><?php esc_html_e( 'Export Blueprint', 'eosite-autoload-profiler' ); ?></button>
+							</div>
+							<textarea id="eosite-apf-bp-textarea" rows="3" style="width:100%;margin-bottom:8px;font-family:monospace;font-size:12px;" placeholder="<?php esc_attr_e( 'Paste Autoload Profiler settings JSON here to import...', 'eosite-autoload-profiler' ); ?>"></textarea>
+							<button type="button" class="eosite-apf-btn-sm" id="eosite-apf-import-bp"><?php esc_html_e( 'Import Blueprint JSON', 'eosite-autoload-profiler' ); ?></button>
+						</div>
 					</div>
 
 					<div class="eosite-apf-panel">

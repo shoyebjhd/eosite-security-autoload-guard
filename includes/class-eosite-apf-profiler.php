@@ -440,4 +440,109 @@ class Eosite_Apf_Profiler {
 			'test'        => 'eosite_apf_autoload_budget',
 		);
 	}
+
+	/**
+	 * Compare current autoload KB against the most recent recorded snapshot.
+	 *
+	 * @param float|null $current_kb Optional current KB override.
+	 * @return array<string, mixed>
+	 */
+	public static function compute_snapshot_delta( $current_kb = null ) {
+		if ( null === $current_kb ) {
+			$stats      = self::measure_autoload( 5 );
+			$current_kb = (float) $stats['total_kb'];
+		}
+		$trend = get_option( EOSITE_APF_OPT_TREND, array() );
+		if ( ! is_array( $trend ) || empty( $trend ) ) {
+			return array(
+				'has_prev' => false,
+				'prev_kb'  => (float) $current_kb,
+				'delta_kb' => 0.0,
+			);
+		}
+		$values = array_values( $trend );
+		$prev   = count( $values ) >= 2 ? $values[ count( $values ) - 2 ] : $values[ count( $values ) - 1 ];
+		$prev_k = (float) ( is_array( $prev ) ? ( $prev['kb'] ?? $current_kb ) : $current_kb );
+
+		return array(
+			'has_prev' => true,
+			'prev_kb'  => round( $prev_k, 1 ),
+			'delta_kb' => round( (float) $current_kb - $prev_k, 1 ),
+		);
+	}
+
+	/**
+	 * Evaluate budget compliance and return structured status + top offender.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function check_budget_status() {
+		$stats = self::measure_autoload( 10 );
+		$delta = self::compute_snapshot_delta( (float) $stats['total_kb'] );
+		$top   = ! empty( $stats['top_keys'][0] ) ? $stats['top_keys'][0] : array();
+
+		return array(
+			'ok'                 => (float) $stats['total_kb'] <= (int) $stats['warn_kb'],
+			'total_kb'           => (float) $stats['total_kb'],
+			'warn_kb'            => (int) $stats['warn_kb'],
+			'delta_kb'           => (float) $delta['delta_kb'],
+			'row_count'          => (int) $stats['row_count'],
+			'expired_transients' => (int) $stats['expired_transients'],
+			'score'              => (int) $stats['score'],
+			'top_offender'       => (string) ( $top['option_name'] ?? '' ),
+			'top_offender_kb'    => (float) ( $top['kb'] ?? 0 ),
+		);
+	}
+
+	/**
+	 * Export portable JSON settings blueprint.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function export_blueprint() {
+		return array(
+			'plugin'      => 'eosite-autoload-profiler',
+			'version'     => EOSITE_APF_VERSION,
+			'exported_at' => gmdate( 'c' ),
+			'settings'    => self::get_settings(),
+		);
+	}
+
+	/**
+	 * Validate and apply imported JSON settings blueprint.
+	 *
+	 * @param array<string, mixed> $payload Decoded JSON payload.
+	 * @return array<string, mixed>
+	 */
+	public static function import_blueprint( $payload ) {
+		if ( ! is_array( $payload ) || empty( $payload ) ) {
+			return array(
+				'ok'      => false,
+				'code'    => 400,
+				'message' => __( 'Invalid settings JSON payload.', 'eosite-autoload-profiler' ),
+			);
+		}
+		if ( isset( $payload['plugin'] ) && 'eosite-autoload-profiler' !== (string) $payload['plugin'] ) {
+			return array(
+				'ok'      => false,
+				'code'    => 400,
+				'message' => __( 'Blueprint JSON belongs to a different plugin.', 'eosite-autoload-profiler' ),
+			);
+		}
+		$src     = isset( $payload['settings'] ) && is_array( $payload['settings'] ) ? $payload['settings'] : $payload;
+		$current = self::get_settings();
+		$clean   = array(
+			'autoload_warn_kb' => max( 200, min( 4096, absint( $src['autoload_warn_kb'] ?? $current['autoload_warn_kb'] ) ) ),
+			'email_alert'      => ! empty( $src['email_alert'] ) ? 1 : 0,
+			'alert_email'      => sanitize_email( (string) ( $src['alert_email'] ?? $current['alert_email'] ) ),
+		);
+		update_option( EOSITE_APF_OPT_CFG, $clean, false );
+
+		return array(
+			'ok'       => true,
+			'code'     => 200,
+			'settings' => $clean,
+			'message'  => __( 'Autoload Profiler blueprint imported cleanly.', 'eosite-autoload-profiler' ),
+		);
+	}
 }

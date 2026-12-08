@@ -4,7 +4,7 @@ Tags: autoload, wp_options, database optimization, transient cleaner, wp-cron
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,10 @@ Only administrators with the `manage_options` capability see the widget and can 
 
 == Changelog ==
 
+= 2.6.0 =
+* Added **Snapshot Delta Indicator** (`compute_snapshot_delta()`) comparing current `wp_options` autoload KB against the previous 14-day snapshot.
+* Added **Full Audit JSON Downloader** (`GET /eosite-apf/v1/export-audit`), portable **Settings Blueprint Export/Import** (`GET/POST /eosite-apf/v1/blueprint`), and WP-CLI `wp eosite-apf alert-check` & `wp eosite-apf export-audit`.
+
 = 2.5.0 =
 * Added **EOSITE Autoload Health** WP-Admin Dashboard Widget (`wp_dashboard_setup`) displaying live autoload KB vs. budget, DB Health Score, active row count, expired transients, and quick link to the Profiler Studio.
 * Expanded WordPress.org SEO documentation, WP-CLI reference, and FAQs; verified full WordPress 7.1 + PHP 8.3 Plugin Check compliance.
@@ -104,6 +108,9 @@ Only administrators with the `manage_options` capability see the widget and can 
 * Added vendor attribution bar chart, payload inspector modal, and undo rollback log.
 
 == Upgrade Notice ==
+
+= 2.6.0 =
+Adds snapshot delta tracking, full autoload/cron audit JSON export, settings blueprint import/export, and WP-CLI budget alert-check commands.
 
 = 2.5.0 =
 Adds the EOSITE Autoload Health WP-Admin Dashboard Widget for at-a-glance autoload budget monitoring and full WordPress 7.1 compatibility.

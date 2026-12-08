@@ -20,6 +20,8 @@ class Eosite_Apf_Cli {
 		}
 		WP_CLI::add_command( 'eosite-apf status', array( __CLASS__, 'cmd_status' ) );
 		WP_CLI::add_command( 'eosite-apf purge-transients', array( __CLASS__, 'cmd_purge_transients' ) );
+		WP_CLI::add_command( 'eosite-apf alert-check', array( __CLASS__, 'cmd_alert_check' ) );
+		WP_CLI::add_command( 'eosite-apf export-audit', array( __CLASS__, 'cmd_export_audit' ) );
 	}
 
 	/**
@@ -46,5 +48,46 @@ class Eosite_Apf_Cli {
 	public static function cmd_purge_transients() {
 		$deleted = Eosite_Apf_Cleaner::purge_expired_transients();
 		WP_CLI::success( sprintf( 'Purged %d expired transients from wp_options.', $deleted ) );
+	}
+
+	/**
+	 * Evaluate autoload budget threshold and warn if exceeded.
+	 */
+	public static function cmd_alert_check() {
+		$st = Eosite_Apf_Profiler::check_budget_status();
+		$msg = sprintf(
+			'Autoload: %.1f KB / %d KB budget (delta: %+.1f KB) | Score: %d/100 | Top: %s (%.1f KB)',
+			$st['total_kb'],
+			$st['warn_kb'],
+			$st['delta_kb'],
+			$st['score'],
+			$st['top_offender'],
+			$st['top_offender_kb']
+		);
+		if ( ! empty( $st['ok'] ) ) {
+			WP_CLI::success( $msg );
+		} else {
+			WP_CLI::warning( 'OVER BUDGET — ' . $msg );
+		}
+	}
+
+	/**
+	 * Print full JSON audit snapshot for automation pipelines.
+	 */
+	public static function cmd_export_audit() {
+		$stats = Eosite_Apf_Profiler::measure_autoload( 40 );
+		WP_CLI::line(
+			(string) wp_json_encode(
+				array(
+					'plugin'    => 'eosite-autoload-profiler',
+					'version'   => EOSITE_APF_VERSION,
+					'budget'    => Eosite_Apf_Profiler::check_budget_status(),
+					'vendors'   => $stats['vendors'],
+					'top_keys'  => $stats['top_keys'],
+					'blueprint' => Eosite_Apf_Profiler::export_blueprint(),
+				),
+				JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
+			)
+		);
 	}
 }

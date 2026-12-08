@@ -188,6 +188,50 @@
 			} else {
 				cronBtn.disabled = false;
 			}
+			return;
+		}
+
+		if (ev.target.closest('#eosite-apf-export-audit') && cfg) {
+			var auditRes = await fetch(cfg.restUrl + 'export-audit', {
+				method: 'GET',
+				headers: { 'X-WP-Nonce': cfg.nonce }
+			});
+			var auditJson = await auditRes.json();
+			var blob = new Blob([JSON.stringify(auditJson, null, 2)], { type: 'application/json' });
+			var link = document.createElement('a');
+			link.href = URL.createObjectURL(blob);
+			link.download = 'eosite-autoload-audit.json';
+			document.body.appendChild(link);
+			link.click();
+			document.body.removeChild(link);
+			showToast(cfg.i18n.copied || 'Audit JSON downloaded.');
+			return;
+		}
+
+		if (ev.target.closest('#eosite-apf-export-bp') && cfg) {
+			var bpRes = await fetch(cfg.restUrl + 'blueprint', {
+				method: 'GET',
+				headers: { 'X-WP-Nonce': cfg.nonce }
+			});
+			var bpJson = await bpRes.json();
+			var bpTa = document.getElementById('eosite-apf-bp-textarea');
+			if (bpTa) {
+				bpTa.value = JSON.stringify(bpJson, null, 2);
+			}
+			showToast(cfg.i18n.copied || 'Blueprint exported.');
+			return;
+		}
+
+		if (ev.target.closest('#eosite-apf-import-bp')) {
+			var impTa = document.getElementById('eosite-apf-bp-textarea');
+			if (!impTa || !impTa.value.trim()) {
+				return;
+			}
+			var impRes = await postRest('blueprint', { payload: impTa.value.trim() });
+			showToast((impRes && impRes.message) || 'Imported.');
+			if (impRes && impRes.ok) {
+				setTimeout(function () { window.location.reload(); }, 550);
+			}
 		}
 	});
 })();

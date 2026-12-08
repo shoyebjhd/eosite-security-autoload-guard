@@ -48,6 +48,33 @@ class Eosite_Apf_Rest {
 				)
 			);
 		}
+
+		register_rest_route(
+			'eosite-apf/v1',
+			'/export-audit',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'permission_callback' => array( __CLASS__, 'can_manage' ),
+				'callback'            => array( __CLASS__, 'handle_export_audit' ),
+			)
+		);
+
+		register_rest_route(
+			'eosite-apf/v1',
+			'/blueprint',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'permission_callback' => array( __CLASS__, 'can_manage' ),
+					'callback'            => array( __CLASS__, 'handle_get_blueprint' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'permission_callback' => array( __CLASS__, 'can_manage' ),
+					'callback'            => array( __CLASS__, 'handle_import_blueprint' ),
+				),
+			)
+		);
 	}
 
 	/**
@@ -180,6 +207,56 @@ class Eosite_Apf_Rest {
 			absint( $b['timestamp'] ?? 0 ),
 			(string) ( $b['args'] ?? '[]' )
 		);
+		return new WP_REST_Response( $res, (int) $res['code'] );
+	}
+
+	/**
+	 * Export full autoload, delta, vendor, and WP-Cron audit JSON.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function handle_export_audit() {
+		$stats  = Eosite_Apf_Profiler::measure_autoload( 40 );
+		$status = Eosite_Apf_Profiler::check_budget_status();
+		$crons  = Eosite_Apf_Cleaner::get_cron_events();
+
+		return rest_ensure_response(
+			array(
+				'plugin'       => 'eosite-autoload-profiler',
+				'version'      => EOSITE_APF_VERSION,
+				'generated_at' => gmdate( 'c' ),
+				'wp_version'   => get_bloginfo( 'version' ),
+				'budget'       => $status,
+				'vendors'      => $stats['vendors'],
+				'top_options'  => $stats['top_keys'],
+				'cron_count'   => count( $crons ),
+				'crons'        => array_slice( $crons, 0, 50 ),
+				'blueprint'    => Eosite_Apf_Profiler::export_blueprint(),
+			)
+		);
+	}
+
+	/**
+	 * GET /blueprint — export settings blueprint JSON.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function handle_get_blueprint() {
+		return rest_ensure_response( Eosite_Apf_Profiler::export_blueprint() );
+	}
+
+	/**
+	 * POST /blueprint — import settings blueprint JSON.
+	 *
+	 * @param WP_REST_Request $req Request object.
+	 * @return WP_REST_Response
+	 */
+	public static function handle_import_blueprint( WP_REST_Request $req ) {
+		$b       = (array) $req->get_json_params();
+		$payload = isset( $b['payload'] ) && is_string( $b['payload'] )
+			? json_decode( $b['payload'], true )
+			: $b;
+		$res     = Eosite_Apf_Profiler::import_blueprint( is_array( $payload ) ? $payload : array() );
 		return new WP_REST_Response( $res, (int) $res['code'] );
 	}
 }
