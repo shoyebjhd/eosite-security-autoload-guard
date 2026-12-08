@@ -1,102 +1,192 @@
 (function () {
 	'use strict';
-	var root = document.querySelector('.as-studio');
-	if (!root || typeof ASENT_DATA === 'undefined') return;
 
-	var toast = document.getElementById('asent-toast') || document.querySelector('.as-toast');
+	var root = document.querySelector('.eosite-apf-studio');
+	if (!root) {
+		return;
+	}
+
+	var cfg = typeof EOSITE_APF_ADMIN !== 'undefined' ? EOSITE_APF_ADMIN : null;
+	var toast = document.getElementById('eosite-apf-toast');
+
 	function showToast(msg) {
-		if (!toast) return;
+		if (!toast || !msg) {
+			return;
+		}
 		toast.textContent = msg;
 		toast.classList.add('is-visible');
-		setTimeout(function () { toast.classList.remove('is-visible'); }, 3200);
-	}
-	if (toast && toast.classList.contains('is-visible')) {
-		setTimeout(function () { toast.classList.remove('is-visible'); }, 3500);
+		setTimeout(function () {
+			toast.classList.remove('is-visible');
+		}, 3000);
 	}
 
-	root.querySelectorAll('.as-tab').forEach(function (btn) {
+	if (toast && toast.classList.contains('is-visible') && toast.textContent.trim()) {
+		setTimeout(function () {
+			toast.classList.remove('is-visible');
+		}, 3400);
+	}
+
+	async function postRest(route, payload) {
+		if (!cfg) {
+			return {};
+		}
+		var res = await fetch(cfg.restRoot + route, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				'X-WP-Nonce': cfg.nonce
+			},
+			body: JSON.stringify(payload || {})
+		});
+		return res.json();
+	}
+
+	var tabs = Array.prototype.slice.call(root.querySelectorAll('.eosite-apf-tab'));
+	var panes = Array.prototype.slice.call(root.querySelectorAll('.eosite-apf-tab-pane'));
+
+	function activateTab(btn) {
+		var target = btn.getAttribute('data-tab');
+		tabs.forEach(function (t) {
+			var active = t === btn;
+			t.classList.toggle('is-active', active);
+			t.setAttribute('aria-selected', active ? 'true' : 'false');
+		});
+		panes.forEach(function (p) {
+			p.classList.toggle('is-active', p.getAttribute('data-pane') === target);
+		});
+	}
+
+	tabs.forEach(function (btn, idx) {
 		btn.addEventListener('click', function () {
-			var target = btn.getAttribute('data-tab');
-			root.querySelectorAll('.as-tab').forEach(function (t) {
-				t.classList.toggle('is-active', t === btn);
-				t.setAttribute('aria-selected', t === btn ? 'true' : 'false');
-			});
-			root.querySelectorAll('.as-tab-pane').forEach(function (p) {
-				p.classList.toggle('is-active', p.getAttribute('data-pane') === target);
-			});
+			activateTab(btn);
+		});
+		btn.addEventListener('keydown', function (ev) {
+			if (ev.key === 'ArrowRight') {
+				var next = tabs[(idx + 1) % tabs.length];
+				next.focus();
+				activateTab(next);
+			} else if (ev.key === 'ArrowLeft') {
+				var prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+				prev.focus();
+				activateTab(prev);
+			}
 		});
 	});
 
-	var filterInput = document.getElementById('asent-filter-input');
+	var filterInput = document.getElementById('eosite-apf-filter-input');
 	if (filterInput) {
 		filterInput.addEventListener('input', function () {
 			var q = filterInput.value.trim().toLowerCase();
-			root.querySelectorAll('#asent-options-table tbody tr').forEach(function (tr) {
+			root.querySelectorAll('#eosite-apf-options-table tbody tr').forEach(function (tr) {
 				var hay = tr.getAttribute('data-search') || '';
 				tr.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
 			});
 		});
 	}
 
-	var copyBtn = document.getElementById('asent-copy-report');
+	var copyBtn = document.getElementById('eosite-apf-copy-report');
 	if (copyBtn && navigator.clipboard) {
 		copyBtn.addEventListener('click', function () {
 			navigator.clipboard.writeText(copyBtn.getAttribute('data-report') || '{}').then(function () {
-				showToast(ASENT_DATA.i18n.copied);
+				showToast(cfg ? cfg.i18n.copied : 'Copied.');
 			});
 		});
 	}
 
-	var modal = document.getElementById('asent-payload-modal');
-	var modalTitle = document.getElementById('asent-modal-title');
-	var modalMeta = document.getElementById('asent-modal-meta');
-	var modalBody = document.getElementById('asent-modal-body');
-	var modalClose = document.getElementById('asent-modal-close');
+	var modal = document.getElementById('eosite-apf-payload-modal');
+	var modalTitle = document.getElementById('eosite-apf-modal-title');
+	var modalMeta = document.getElementById('eosite-apf-modal-meta');
+	var modalBody = document.getElementById('eosite-apf-modal-body');
+	var modalClose = document.getElementById('eosite-apf-modal-close');
+
+	function closeModal() {
+		if (modal) {
+			modal.hidden = true;
+		}
+	}
+
 	if (modalClose && modal) {
-		modalClose.addEventListener('click', function () { modal.hidden = true; });
-		modal.addEventListener('click', function (e) { if (e.target === modal) modal.hidden = true; });
+		modalClose.addEventListener('click', closeModal);
+		modal.addEventListener('click', function (ev) {
+			if (ev.target === modal) {
+				closeModal();
+			}
+		});
+		document.addEventListener('keydown', function (ev) {
+			if (ev.key === 'Escape' && !modal.hidden) {
+				closeModal();
+			}
+		});
 	}
 
-	async function postAjax(action, params) {
-		var fd = new FormData();
-		fd.append('action', action);
-		fd.append('nonce', ASENT_DATA.nonce);
-		Object.keys(params).forEach(function (k) { fd.append(k, params[k]); });
-		var r = await fetch(ASENT_DATA.ajaxUrl, { method: 'POST', body: fd });
-		return r.json();
-	}
-
-	root.addEventListener('click', async function (e) {
-		var inspBtn = e.target.closest('.as-inspect-btn');
+	root.addEventListener('click', async function (ev) {
+		var inspBtn = ev.target.closest('.eosite-apf-inspect-btn');
 		if (inspBtn && modal) {
 			var key = inspBtn.getAttribute('data-opt');
-			modalTitle.textContent = key;
-			modalMeta.textContent = ASENT_DATA.i18n.loading;
+			modalTitle.textContent = key || '';
+			modalMeta.textContent = cfg ? cfg.i18n.loading : 'Loading...';
 			modalBody.textContent = '';
 			modal.hidden = false;
-			var res = await postAjax('asent_inspect_option', { option_name: key });
-			if (res.success && res.data) {
-				modalMeta.textContent = 'Vendor: ' + res.data.vendor + ' | Autoload: ' + res.data.autoload + ' | Raw Bytes: ' + res.data.bytes;
-				modalBody.textContent = res.data.preview;
+			var res = await postRest('inspect-option', { option_name: key });
+			if (res && res.preview !== undefined) {
+				modalMeta.textContent = 'Vendor: ' + res.vendor + ' | Autoload: ' + res.autoload + ' | Raw Bytes: ' + res.bytes;
+				modalBody.textContent = res.preview;
 			} else {
-				modalMeta.textContent = (res.data && res.data.message) || 'Error loading payload';
+				modalMeta.textContent = (res && res.message) || 'Error loading payload.';
 			}
 			return;
 		}
 
-		var togBtn = e.target.closest('.as-toggle-btn');
+		var togBtn = ev.target.closest('.eosite-apf-toggle-btn');
 		if (togBtn) {
 			var opt = togBtn.getAttribute('data-opt');
 			var mode = togBtn.getAttribute('data-mode') || 'off';
-			if (mode === 'off' && !window.confirm(ASENT_DATA.i18n.confirm)) return;
+			if (mode === 'off' && cfg && !window.confirm(cfg.i18n.confirm)) {
+				return;
+			}
 			togBtn.disabled = true;
-			var res2 = await postAjax('asent_toggle_autoload', { option_name: opt, mode: mode });
-			if (res2.success && res2.data) {
-				showToast(res2.data.message);
-				setTimeout(function () { window.location.reload(); }, 600);
+			var res2 = await postRest('toggle-autoload', { option_name: opt, mode: mode });
+			if (res2 && res2.ok) {
+				showToast(res2.message);
+				setTimeout(function () { window.location.reload(); }, 550);
 			} else {
 				togBtn.disabled = false;
-				showToast((res2.data && res2.data.message) || 'Update failed');
+				showToast((res2 && res2.message) || 'Update failed.');
+			}
+			return;
+		}
+
+		var purgeBtn = ev.target.closest('.eosite-apf-purge-btn');
+		if (purgeBtn) {
+			purgeBtn.disabled = true;
+			try {
+				var res3 = await postRest('purge-db', { kind: purgeBtn.getAttribute('data-kind') || 'transients' });
+				showToast((res3 && res3.message) || 'Cleaned');
+				setTimeout(function () { window.location.reload(); }, 600);
+			} finally {
+				purgeBtn.disabled = false;
+			}
+			return;
+		}
+
+		var cronBtn = ev.target.closest('.eosite-apf-cron-btn');
+		if (cronBtn) {
+			var act = cronBtn.getAttribute('data-action') || 'run';
+			if (act === 'unschedule' && cfg && !window.confirm(cfg.i18n.unsched)) {
+				return;
+			}
+			cronBtn.disabled = true;
+			var res4 = await postRest('cron-action', {
+				action: act,
+				hook: cronBtn.getAttribute('data-hook'),
+				timestamp: cronBtn.getAttribute('data-ts'),
+				args: cronBtn.getAttribute('data-args')
+			});
+			showToast((res4 && res4.message) || 'Done');
+			if (act === 'unschedule' && res4 && res4.ok) {
+				setTimeout(function () { window.location.reload(); }, 500);
+			} else {
+				cronBtn.disabled = false;
 			}
 		}
 	});
