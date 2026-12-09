@@ -1,7 +1,7 @@
 # EOSITE Autoload Profiler & DB Optimizer
 
 [![Plugin CI](https://github.com/shoyebjhd/eosite-security-autoload-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/shoyebjhd/eosite-security-autoload-guard/actions/workflows/ci.yml)
-![WordPress 6.2–7.1](https://img.shields.io/badge/WordPress-6.2%E2%80%937.1-21759b?style=flat-square)
+![WordPress 6.2–7.2](https://img.shields.io/badge/WordPress-6.2%E2%80%937.2-21759b?style=flat-square)
 ![PHP 7.4–8.3](https://img.shields.io/badge/PHP-7.4%E2%80%938.3-777bb4?style=flat-square)
 ![License GPLv2+](https://img.shields.io/badge/License-GPLv2%2B-10b981?style=flat-square)
 ![Release v3.0.0](https://img.shields.io/badge/Release-v3.0.0-6366f1?style=flat-square)
@@ -19,7 +19,7 @@ Visual wp_options autoload profiler with DB Table Size & InnoDB Overhead Auditor
 - New in v3.0.0: **Database Table Size, InnoDB Overhead & Orphan Plugin Table Auditor** (`SHOW TABLE STATUS` + `GET /eosite-apf/v1/tables` + `wp eosite-apf tables`) and safe whitelisted 1-click **`OPTIMIZE TABLE`**
 - Snapshot delta tracking, full Autoload & Cron Audit JSON export, JSON blueprints, WP Dashboard Health Widget, and WordPress 6.6+ autoload toggle with Undo
 - GitHub Actions PHP 7.4–8.3 CI + CORS-safe WordPress Playground live demo blueprint
-- WordPress 7.1 + PHP 8.3 verified: 0 PCP errors, 0 warnings
+- WordPress 7.2 + PHP 8.3 verified: 0 PCP errors, 0 warnings
 
 ## Quick Installation
 
